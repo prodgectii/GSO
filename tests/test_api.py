@@ -120,3 +120,19 @@ def test_chat_truncates_results_over_max_rows(monkeypatch):
     assert len(response.json()["rows"]) == 100
     assert response.json()["truncated"] is True
     assert answer_mock.await_args.kwargs["truncated"] is True
+
+def test_chat_rejects_too_many_history_messages():
+    messages = [
+        {"role": "user", "content": "Проверка"}
+        for _ in range(41)
+    ]
+
+    response = client.post(
+        "/api/chat",
+        json={
+            "question": "Покажи список объектов",
+            "chat_history": messages,
+        },
+    )
+
+    assert response.status_code == 422

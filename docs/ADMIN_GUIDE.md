@@ -8,10 +8,10 @@
 См. `README.md` в корне проекта. Создайте отдельного пользователя `gso_reader` с SELECT на `public.construction_objects`, задайте пароль через `.env`. **Не используйте суперпользователя PostgreSQL для FastAPI.**
 
 ## Конфигурация
-`DATABASE_URL`, `OLLAMA_URL`, `OLLAMA_MODEL`, `CORS_ORIGINS`, `MAX_ROWS` в `backend/.env`. Не коммитьте `.env` в Git. Секреты храните вне репозитория.
+`DATABASE_URL`, `OLLAMA_URL`, `OLLAMA_MODEL`, `CORS_ORIGINS`, `MAX_ROWS`, `MAX_TOKENS`, `MAX_HISTORY_MESSAGES` в `backend/.env`. Не коммитьте `.env` в Git. Секреты храните вне репозитория.
 
 ## Проверки
-- `GET /api/health` — процесс API запущен.
+- `GET /api/health` — проверка доступности API и отображение настроенной модели.
 - `ollama list` — модель установлена.
 - `SELECT COUNT(*) FROM public.construction_objects;` — данные загружены.
 - `POST /api/chat` через Swagger `/docs` — интеграция работает.

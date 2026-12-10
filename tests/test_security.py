@@ -9,4 +9,13 @@ def test_reject(sql):
  with pytest.raises(UnsafeSQL): validate_sql(sql)
 
 def test_accept():
- assert 'SELECT' in validate_sql('SELECT object_name FROM public.construction_objects LIMIT 5')
+    assert 'SELECT' in validate_sql(
+        'SELECT object_name FROM public.construction_objects LIMIT 5'
+    )
+
+
+def test_reject_table_without_public_schema():
+    with pytest.raises(UnsafeSQL):
+        validate_sql(
+            "SELECT object_name FROM construction_objects LIMIT 5"
+        )

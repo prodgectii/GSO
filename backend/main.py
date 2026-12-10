@@ -32,9 +32,27 @@ OLLAMA_URL = os.getenv(
 ).rstrip("/")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:7b")
 
-MAX_ROWS = min(int(os.getenv("MAX_ROWS", "100")), 100)
-MAX_TOKENS = int(os.getenv("MAX_TOKENS", "1200"))
-MAX_HISTORY_MESSAGES = int(os.getenv("MAX_HISTORY_MESSAGES", "20"))
+def read_int_env(name: str, default: int, minimum: int, maximum: int) -> int:
+    raw_value = os.getenv(name, str(default))
+
+    try:
+        value = int(raw_value)
+    except ValueError as exc:
+        raise RuntimeError(
+            f"Настройка {name} должна быть целым числом"
+        ) from exc
+
+    if not minimum <= value <= maximum:
+        raise RuntimeError(
+            f"Настройка {name} должна быть от {minimum} до {maximum}"
+        )
+
+    return value
+
+
+MAX_ROWS = read_int_env("MAX_ROWS", 100, 1, 100)
+MAX_TOKENS = read_int_env("MAX_TOKENS", 1200, 1, 4096)
+MAX_HISTORY_MESSAGES = read_int_env("MAX_HISTORY_MESSAGES", 20, 1, 40)
 
 CORS_ORIGINS = [
     origin.strip()
@@ -65,7 +83,7 @@ class ChatMessage(BaseModel):
 
 class ChatRequest(BaseModel):
     question: str = Field(min_length=3, max_length=1000)
-    chat_history: list[ChatMessage] = Field(default_factory=list)
+    chat_history: list[ChatMessage] = Field(default_factory=list, max_length=40)
 
 
 class ChatResponse(BaseModel):
@@ -353,48 +371,31 @@ async def generate_answer(
 
             if exact_answer is not None:
                 return exact_answer
-
             # Build multi-row answers directly from PostgreSQL data.
             # This prevents the language model from omitting rows.
             if len(rows) > 1:
-                if "object_name" in columns:
-                    lines = [
-                        f"По данным PostgreSQL найдено объектов: {len(rows)}."
-                    ]
+                lines = [
+                    f"По данным PostgreSQL получено {len(rows)} записей:"
+                ]
 
-                    for index, row in enumerate(rows, start=1):
-                        object_name = row.get("object_name")
+                for index, row in enumerate(rows, start=1):
+                    values = []
 
-                        if object_name is None:
-                            object_name = "Название не указано"
+                    for column in columns:
+                        value = row.get(column)
+
+                        if value is None:
+                            formatted_value = "не указано"
                         else:
-                            object_name = str(object_name).replace("\n", " ").strip()
+                            formatted_value = format_number(value)
 
-                        lines.append(f"{index}. {object_name}")
-
-                else:
-                    lines = [
-                        f"По данным PostgreSQL получено записей: {len(rows)}."
-                    ]
-
-                    for index, row in enumerate(rows, start=1):
-                        values = []
-
-                        for column in columns:
-                            value = row.get(column)
-
-                            if value is None:
-                                formatted_value = "не указано"
-                            else:
-                                formatted_value = format_number(value)
-
-                            values.append(
-                                f"{column}: {formatted_value}"
-                            )
-
-                        lines.append(
-                            f"{index}. " + "; ".join(values)
+                        values.append(
+                            f"{column}: {formatted_value}"
                         )
+
+                    lines.append(
+                        f"{index}. " + "; ".join(values)
+                    )
 
                 if truncated:
                     lines.append(

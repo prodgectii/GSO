@@ -63,9 +63,19 @@ def validate_sql(sql: str, max_rows: int = 100) -> str:
     tree = statements[0]
     if any(isinstance(node, FORBIDDEN) for node in tree.walk()):
         raise UnsafeSQL('Запрещённая конструкция SQL')
+
     tables = list(tree.find_all(exp.Table))
-    if len(tables) != 1 or tables[0].name.lower() != 'construction_objects' or (tables[0].db and tables[0].db.lower() != 'public'):
-        raise UnsafeSQL('Разрешена только таблица public.construction_objects')
+
+    if (
+        len(tables) != 1
+        or tables[0].name.lower() != 'construction_objects'
+        or (tables[0].db or '').lower() != 'public'
+        or tables[0].catalog
+    ):
+        raise UnsafeSQL(
+            'Разрешена только таблица public.construction_objects'
+        )
+
     aliases = {a.alias.lower() for a in tree.expressions if isinstance(a, exp.Alias)}
     for col in tree.find_all(exp.Column):
         if col.name.lower() not in ALLOWED_COLUMNS | aliases:

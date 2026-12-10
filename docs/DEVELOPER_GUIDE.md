@@ -18,7 +18,7 @@
 
 ## 2. Источник данных
 
-В проекте используются реальные сведения из исходного Excel-файла.
+В проекте используются реальные сведения об объектах капитального строительства, собранные с официального дашборда государственного строительного надзора Свердловской области: https://sc.egov66.ru/gso.
 
 Данные загружаются из `sql/real_data.csv` в таблицу `public.construction_objects`.
 
@@ -81,13 +81,13 @@ pip install -r backend/requirements-dev.txt
 Запуск автоматических тестов из корневой папки проекта:
 
 ```bash
-pytest -q
+.venv/bin/python -m pytest -q
 ```
 
 Для проверки набора тестовых вопросов:
 
 ```bash
-python scripts/run_benchmark.py
+.venv/bin/python scripts/run_benchmark.py
 ```
 
 Результаты проверки сохраняются в файлах отчёта benchmark.
