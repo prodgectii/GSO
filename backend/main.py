@@ -1,6 +1,7 @@
 
 import logging
 import os
+from pathlib import Path
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Literal
@@ -19,7 +20,7 @@ from .security import UnsafeSQL, validate_sql
 from .sql_utils import extract_sql
 
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().with_name(".env"))
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("gso")
@@ -352,6 +353,56 @@ async def generate_answer(
 
             if exact_answer is not None:
                 return exact_answer
+
+            # Build multi-row answers directly from PostgreSQL data.
+            # This prevents the language model from omitting rows.
+            if len(rows) > 1:
+                if "object_name" in columns:
+                    lines = [
+                        f"По данным PostgreSQL найдено объектов: {len(rows)}."
+                    ]
+
+                    for index, row in enumerate(rows, start=1):
+                        object_name = row.get("object_name")
+
+                        if object_name is None:
+                            object_name = "Название не указано"
+                        else:
+                            object_name = str(object_name).replace("\n", " ").strip()
+
+                        lines.append(f"{index}. {object_name}")
+
+                else:
+                    lines = [
+                        f"По данным PostgreSQL получено записей: {len(rows)}."
+                    ]
+
+                    for index, row in enumerate(rows, start=1):
+                        values = []
+
+                        for column in columns:
+                            value = row.get(column)
+
+                            if value is None:
+                                formatted_value = "не указано"
+                            else:
+                                formatted_value = format_number(value)
+
+                            values.append(
+                                f"{column}: {formatted_value}"
+                            )
+
+                        lines.append(
+                            f"{index}. " + "; ".join(values)
+                        )
+
+                if truncated:
+                    lines.append(
+                        f"\nПоказана только часть результатов: "
+                        f"не более {MAX_ROWS} строк."
+                    )
+
+                return "\n".join(lines)
 
             if truncated:
                 content += (
