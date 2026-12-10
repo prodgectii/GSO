@@ -5,7 +5,7 @@
     "question": "Покажи 5 объектов с наибольшим отставанием по финансированию",
     "http_status": 200,
     "success": true,
-    "answer": "5 объектов с наибольшим отставанием по финансированию:\n\n1. Школа №1 Академический, Екатеринбург ГО - отставание 3 185 000 000 руб.\n2. Уральский Трубник, Первоуральск МО - отставание 3 141 000 000 руб.\n3. Терапия В.Пышма, Верхняя Пышма ГО - отставание 3 107 000 000 руб.\n4. Школа №3 Солнечный, Екатеринбург ГО - отставание 3 036 000 000 руб.\n5. Велодорожка В.Пышма, Верхняя Пышма ГО - отставание 2 595 000 000 руб.",
+    "answer": "По данным PostgreSQL получено 5 записей:\n1. object_name: Школа №\n1 Академический; municipality: Екатеринбург ГО; financing_shortfall: 3 185 000 000\n2. object_name: Уральский Трубник; municipality: Первоуральск МО; financing_shortfall: 3 141 000 000\n3. object_name: Терапия В.Пышма; municipality: Верхняя Пышма ГО; financing_shortfall: 3 107 000 000\n4. object_name: Школа № 3 Солнечный; municipality: Екатеринбург ГО; financing_shortfall: 3 036 000 000\n5. object_name: Велодорожка В. Пышма; municipality: Верхняя Пышма ГО; financing_shortfall: 2 595 000 000",
     "sql": "SELECT object_name, municipality, financing_plan - financing_fact AS financing_shortfall FROM public.construction_objects WHERE NOT financing_plan IS NULL AND NOT financing_fact IS NULL ORDER BY financing_shortfall DESC LIMIT 5",
     "columns": [
       "object_name",
@@ -41,7 +41,7 @@
     ],
     "row_count": 5,
     "truncated": false,
-    "duration_seconds": 61.9
+    "duration_seconds": 50.41
   },
   {
     "number": 2,
@@ -61,7 +61,7 @@
     ],
     "row_count": 1,
     "truncated": false,
-    "duration_seconds": 11.68
+    "duration_seconds": 9.62
   },
   {
     "number": 3,
@@ -69,19 +69,19 @@
     "question": "Какова общая сумма фактического финансирования?",
     "http_status": 200,
     "success": true,
-    "answer": "Результат расчёта: 11 005 000 000 рублей. Сумма получена непосредственно из данных PostgreSQL.",
+    "answer": "Результат расчёта: 11 200 000 000 рублей. Сумма получена непосредственно из данных PostgreSQL.",
     "sql": "SELECT SUM(financing_fact) AS total_financing_fact FROM public.construction_objects WHERE NOT financing_fact IS NULL LIMIT 101",
     "columns": [
       "total_financing_fact"
     ],
     "rows": [
       {
-        "total_financing_fact": 11005000000
+        "total_financing_fact": 11200000000
       }
     ],
     "row_count": 1,
     "truncated": false,
-    "duration_seconds": 9.59
+    "duration_seconds": 7.7
   },
   {
     "number": 4,
@@ -101,7 +101,7 @@
     ],
     "row_count": 1,
     "truncated": false,
-    "duration_seconds": 6.57
+    "duration_seconds": 6.96
   },
   {
     "number": 5,
@@ -109,7 +109,7 @@
     "question": "Покажи 10 объектов с самым большим фактическим финансированием",
     "http_status": 200,
     "success": true,
-    "answer": "Вот 10 объектов с самым большим фактическим финансированием:\n\n1. Терапия В.Пышма, Верхняя Пышма ГО - 2109000000 руб.\n2. Школа № 22 В.Пышма, Верхняя Пышма ГО - 1697000000 руб.\n3. Гимназия Арт-Этюд, Екатеринбург ГО - 1404000000 руб.\n4. Уральский Трубник, Первоуральск МО - 957000000 руб.\n5. Школа № 1 В. Пышма, Верхняя Пышма ГО - 892000000 руб.\n6. Школа Сосьва, Сосьвинский МО - 808000000 руб.\n7. Манеж Каменск-Уральский, Каменск-Уральский ГО - 595000000 руб.\n8. Школа № 16 В.Пышма, Верхняя Пышма ГО - 528000000 руб.\n9. ДОУ Солнечный, Екатеринбург ГО - 426000000 руб.\n10. Пож. депо Сосьва, Сосьвинский МО - 273000000 руб.",
+    "answer": "По данным PostgreSQL получено 10 записей:\n1. object_name: Терапия В.Пышма; municipality: Верхняя Пышма ГО; financing_fact: 2 109 000 000\n2. object_name: Школа № 22 В.Пышма; municipality: Верхняя Пышма ГО; financing_fact: 1 697 000 000\n3. object_name: Гимназия Арт-Этюд; municipality: Екатеринбург ГО; financing_fact: 1 404 000 000\n4. object_name: Уральский Трубник; municipality: Первоуральск МО; financing_fact: 957 000 000\n5. object_name: Школа Сосьва; municipality: Сосьвинский МО; financing_fact: 896 000 000\n6. object_name: Школа № 1 В. Пышма; municipality: Верхняя Пышма ГО; financing_fact: 892 000 000\n7. object_name: Манеж Каменск-Уральский; municipality: Каменск-Уральский ГО; financing_fact: 595 000 000\n8. object_name: Школа № 16 В.Пышма; municipality: Верхняя Пышма ГО; financing_fact: 528 000 000\n9. object_name: ДОУ Солнечный; municipality: Екатеринбург ГО; financing_fact: 426 000 000\n10. object_name: ДОУ Камчатская; municipality: Екатеринбург ГО; financing_fact: 328 000 000",
     "sql": "SELECT object_name, municipality, financing_fact FROM public.construction_objects WHERE NOT financing_fact IS NULL ORDER BY financing_fact DESC LIMIT 10",
     "columns": [
       "object_name",
@@ -138,14 +138,14 @@
         "financing_fact": 957000000
       },
       {
+        "object_name": "Школа Сосьва",
+        "municipality": "Сосьвинский МО",
+        "financing_fact": 896000000
+      },
+      {
         "object_name": "Школа № 1 В. Пышма",
         "municipality": "Верхняя Пышма ГО",
         "financing_fact": 892000000
-      },
-      {
-        "object_name": "Школа Сосьва",
-        "municipality": "Сосьвинский МО",
-        "financing_fact": 808000000
       },
       {
         "object_name": "Манеж Каменск-Уральский",
@@ -163,14 +163,14 @@
         "financing_fact": 426000000
       },
       {
-        "object_name": "Пож. депо Сосьва",
-        "municipality": "Сосьвинский МО",
-        "financing_fact": 273000000
+        "object_name": "ДОУ Камчатская",
+        "municipality": "Екатеринбург ГО",
+        "financing_fact": 328000000
       }
     ],
     "row_count": 10,
     "truncated": false,
-    "duration_seconds": 42.41
+    "duration_seconds": 37.43
   },
   {
     "number": 6,
@@ -178,7 +178,7 @@
     "question": "Какие объекты в Верхней Пышме имеют отклонение по срокам более 30 дней?",
     "http_status": 200,
     "success": true,
-    "answer": "В Верхней Пышме есть два объекта с отклонением по срокам более 30 дней:\n\n1. Школа № 1 В. Пышма - отклонение 388 дней.\n2. Школа № 16 В. Пышма - отклонение 222 дня.",
+    "answer": "По данным PostgreSQL получено 2 записей:\n1. object_name: Школа № 1 В. Пышма; municipality: Верхняя Пышма ГО; deadline_deviation_days: 388\n2. object_name: Школа № 16 В.Пышма; municipality: Верхняя Пышма ГО; deadline_deviation_days: 222",
     "sql": "SELECT object_name, municipality, deadline_deviation_days FROM public.construction_objects WHERE municipality ILIKE '%Верхняя Пышма%' AND deadline_deviation_days > 30 ORDER BY deadline_deviation_days DESC LIMIT 101",
     "columns": [
       "object_name",
@@ -199,7 +199,7 @@
     ],
     "row_count": 2,
     "truncated": false,
-    "duration_seconds": 18.33
+    "duration_seconds": 16.84
   },
   {
     "number": 7,
@@ -207,7 +207,7 @@
     "question": "Покажи 5 объектов с наибольшим опозданием по срокам",
     "http_status": 200,
     "success": true,
-    "answer": "Вот 5 объектов с наибольшим опозданием по срокам:\n\n1. Школа № 1 В. Пышма, Верхняя Пышма ГО - опоздание 388 дней\n2. Пож. депо Сосьва, Сосьвинский МО - опоздание 365 дней\n3. Школа № 16 В. Пышма, Верхняя Пышма ГО - опоздание 222 дня\n4. Школа Сосьва, Сосьвинский МО - опоздание 92 дня\n\nДанные не обрезаны.",
+    "answer": "По данным PostgreSQL получено 4 записей:\n1. object_name: Школа № 1 В. Пышма; municipality: Верхняя Пышма ГО; deadline_deviation_days: 388\n2. object_name: Пож. депо Сосьва; municipality: Сосьвинский МО; deadline_deviation_days: 365\n3. object_name: Школа № 16 В.Пышма; municipality: Верхняя Пышма ГО; deadline_deviation_days: 222\n4. object_name: Школа Сосьва; municipality: Сосьвинский МО; deadline_deviation_days: 92",
     "sql": "SELECT object_name, municipality, deadline_deviation_days FROM public.construction_objects WHERE deadline_deviation_days > 0 ORDER BY deadline_deviation_days DESC LIMIT 5",
     "columns": [
       "object_name",
@@ -238,7 +238,7 @@
     ],
     "row_count": 4,
     "truncated": false,
-    "duration_seconds": 20.58
+    "duration_seconds": 21.11
   },
   {
     "number": 8,
@@ -258,7 +258,7 @@
     ],
     "row_count": 1,
     "truncated": false,
-    "duration_seconds": 6.94
+    "duration_seconds": 7.11
   },
   {
     "number": 9,
@@ -266,7 +266,7 @@
     "question": "Какие объекты планируют завершить в 2027 году?",
     "http_status": 200,
     "success": true,
-    "answer": "В 2027 году планируют завершить следующие объекты:\n\n1. ДОУ Камчатская, Екатеринбург ГО, завершится 10 августа 2027 года.\n2. Уральский Трубник, Первоуральск МО, завершится 30 августа 2027 года.\n3. Манеж Каменск-Уральский, Каменск-Уральский ГО, завершится 30 марта 2027 года.\n4. ДОУ Приречный, Нижний Тагил МО, завершится 15 апреля 2027 года.\n5. ДОУ Фрунзе, Нижний Тагил МО, завершится 16 марта 2027 года.\n6. Школа № 22 В.Пышма, Верхняя Пышма ГО, завершится 28 февраля 2027 года.\n7. ФОК Дегтярск, Дегтярск МО, завершится 1 декабря 2027 года.\n8. ФОК Камышлов, Камышловский ГО, завершится 30 июня 2027 года.\n9. КДЦ Гари, Гаринский МО, завершится 30 июня 2027 года.\n10. ДОУ Патруши, Сысертский МО, завершится 30 июня 2027 года.\n11. ДОУ Солнечный, Екатеринбург ГО, завершится 30 июня 2027 года.\n\nВсего найдено 11 объектов.",
+    "answer": "По данным PostgreSQL получено 11 записей:\n1. object_name: Уральский Трубник; municipality: Первоуральск МО; contract_end_date: 2027-08-30\n2. object_name: Манеж Каменск-Уральский; municipality: Каменск-Уральский ГО; contract_end_date: 2027-03-30\n3. object_name: ДОУ Приречный; municipality: Нижний Тагил МО; contract_end_date: 2027-04-15\n4. object_name: ДОУ Камчатская; municipality: Екатеринбург ГО; contract_end_date: 2027-08-10\n5. object_name: ДОУ Фрунзе; municipality: Нижний Тагил МО; contract_end_date: 2027-03-16\n6. object_name: Школа № 22 В.Пышма; municipality: Верхняя Пышма ГО; contract_end_date: 2027-02-28\n7. object_name: ФОК Дегтярск; municipality: Дегтярск МО; contract_end_date: 2027-12-01\n8. object_name: ФОК Камышлов; municipality: Камышловский ГО; contract_end_date: 2027-06-30\n9. object_name: КДЦ Гари; municipality: Гаринский МО; contract_end_date: 2027-06-30\n10. object_name: ДОУ Патруши; municipality: Сысертский МО; contract_end_date: 2027-06-30\n11. object_name: ДОУ Солнечный; municipality: Екатеринбург ГО; contract_end_date: 2027-06-30",
     "sql": "SELECT object_name, municipality, contract_end_date FROM public.construction_objects WHERE contract_end_date >= CAST('2027-01-01' AS DATE) AND contract_end_date < CAST('2028-01-01' AS DATE) LIMIT 101",
     "columns": [
       "object_name",
@@ -274,11 +274,6 @@
       "contract_end_date"
     ],
     "rows": [
-      {
-        "object_name": "ДОУ Камчатская",
-        "municipality": "Екатеринбург ГО",
-        "contract_end_date": "2027-08-10"
-      },
       {
         "object_name": "Уральский Трубник",
         "municipality": "Первоуральск МО",
@@ -293,6 +288,11 @@
         "object_name": "ДОУ Приречный",
         "municipality": "Нижний Тагил МО",
         "contract_end_date": "2027-04-15"
+      },
+      {
+        "object_name": "ДОУ Камчатская",
+        "municipality": "Екатеринбург ГО",
+        "contract_end_date": "2027-08-10"
       },
       {
         "object_name": "ДОУ Фрунзе",
@@ -332,7 +332,7 @@
     ],
     "row_count": 11,
     "truncated": false,
-    "duration_seconds": 51.03
+    "duration_seconds": 41.58
   },
   {
     "number": 10,
@@ -340,7 +340,7 @@
     "question": "Какие объекты идут без отклонения по срокам?",
     "http_status": 200,
     "success": true,
-    "answer": "Объекты, идущие без отклонения по срокам:\n\n1. ДОУ Камчатская, Екатеринбург ГО\n2. Терапия В.Пышма, Верхняя Пышма ГО\n3. Уральский Трубник, Первоуральск МО\n4. Школа № 1 Академический, Екатеринбург ГО\n5. Школа № 3 Солнечный, Екатеринбург ГО\n6. Манеж Каменск-Уральский, Каменск-Уральский ГО\n7. Велодорожка В. Пышма, Верхняя Пышма ГО\n8. ФОК Дегтярск, Дегтярск МО\n9. ФОК Камышлов, Камышловский ГО\n10. КДЦ Гари, Гаринский МО\n11. Школа Петрокаменское, Горноуральский МО\n12. ДОУ Патруши, Сысертский МО\n13. ДОУ Солнечный, Екатеринбург ГО\n\nВсего найдено 13 объектов без отклонения по срокам.",
+    "answer": "По данным PostgreSQL получено 13 записей:\n1. object_name: Терапия В.Пышма; municipality: Верхняя Пышма ГО; deadline_deviation_days: 0\n2. object_name: Уральский Трубник; municipality: Первоуральск МО; deadline_deviation_days: 0\n3. object_name: Школа №\n1 Академический; municipality: Екатеринбург ГО; deadline_deviation_days: 0\n4. object_name: Школа № 3 Солнечный; municipality: Екатеринбург ГО; deadline_deviation_days: 0\n5. object_name: Манеж Каменск-Уральский; municipality: Каменск-Уральский ГО; deadline_deviation_days: 0\n6. object_name: ДОУ Камчатская; municipality: Екатеринбург ГО; deadline_deviation_days: 0\n7. object_name: Велодорожка В. Пышма; municipality: Верхняя Пышма ГО; deadline_deviation_days: 0\n8. object_name: ФОК Дегтярск; municipality: Дегтярск МО; deadline_deviation_days: 0\n9. object_name: ФОК Камышлов; municipality: Камышловский ГО; deadline_deviation_days: 0\n10. object_name: КДЦ Гари; municipality: Гаринский МО; deadline_deviation_days: 0\n11. object_name: Школа Петрокаменское; municipality: Горноуральский МО; deadline_deviation_days: 0\n12. object_name: ДОУ Патруши; municipality: Сысертский МО; deadline_deviation_days: 0\n13. object_name: ДОУ Солнечный; municipality: Екатеринбург ГО; deadline_deviation_days: 0",
     "sql": "SELECT object_name, municipality, deadline_deviation_days FROM public.construction_objects WHERE deadline_deviation_days = 0 LIMIT 101",
     "columns": [
       "object_name",
@@ -348,11 +348,6 @@
       "deadline_deviation_days"
     ],
     "rows": [
-      {
-        "object_name": "ДОУ Камчатская",
-        "municipality": "Екатеринбург ГО",
-        "deadline_deviation_days": 0
-      },
       {
         "object_name": "Терапия В.Пышма",
         "municipality": "Верхняя Пышма ГО",
@@ -376,6 +371,11 @@
       {
         "object_name": "Манеж Каменск-Уральский",
         "municipality": "Каменск-Уральский ГО",
+        "deadline_deviation_days": 0
+      },
+      {
+        "object_name": "ДОУ Камчатская",
+        "municipality": "Екатеринбург ГО",
         "deadline_deviation_days": 0
       },
       {
@@ -416,7 +416,7 @@
     ],
     "row_count": 13,
     "truncated": false,
-    "duration_seconds": 40.2
+    "duration_seconds": 32.71
   },
   {
     "number": 11,
@@ -424,19 +424,19 @@
     "question": "Сколько объектов имеют статус Хорошо?",
     "http_status": 200,
     "success": true,
-    "answer": "По вашему запросу найдено 18.",
+    "answer": "По вашему запросу найдено 15.",
     "sql": "SELECT COUNT(*) AS object_count FROM public.construction_objects WHERE status = 'Хорошо' LIMIT 101",
     "columns": [
       "object_count"
     ],
     "rows": [
       {
-        "object_count": 18
+        "object_count": 15
       }
     ],
     "row_count": 1,
     "truncated": false,
-    "duration_seconds": 9.62
+    "duration_seconds": 6.67
   },
   {
     "number": 12,
@@ -444,7 +444,7 @@
     "question": "Покажи объекты со статусом Плохо.",
     "http_status": 200,
     "success": true,
-    "answer": "Объекты со статусом \"Плохо\":\n\n1. Школа № 1 В. Пышма, Верхняя Пышма ГО\n2. Школа № 16 В.Пышма, Верхняя Пышма ГО\n\nПоказаны все найденные объекты, так как количество строк не ограничено (truncated=false).",
+    "answer": "По данным PostgreSQL получено 2 записей:\n1. object_name: Школа № 1 В. Пышма; municipality: Верхняя Пышма ГО; status: Плохо\n2. object_name: Школа № 16 В.Пышма; municipality: Верхняя Пышма ГО; status: Плохо",
     "sql": "SELECT object_name, municipality, status FROM public.construction_objects WHERE status = 'Плохо' LIMIT 101",
     "columns": [
       "object_name",
@@ -465,7 +465,7 @@
     ],
     "row_count": 2,
     "truncated": false,
-    "duration_seconds": 13.97
+    "duration_seconds": 13.82
   },
   {
     "number": 13,
@@ -473,19 +473,19 @@
     "question": "Сколько объектов имеют статус В графике?",
     "http_status": 200,
     "success": true,
-    "answer": "По вашему запросу найдено 0.",
+    "answer": "По вашему запросу найдено 1.",
     "sql": "SELECT COUNT(*) AS object_count FROM public.construction_objects WHERE status = 'В графике' LIMIT 101",
     "columns": [
       "object_count"
     ],
     "rows": [
       {
-        "object_count": 0
+        "object_count": 1
       }
     ],
     "row_count": 1,
     "truncated": false,
-    "duration_seconds": 7.58
+    "duration_seconds": 6.49
   },
   {
     "number": 14,
@@ -493,13 +493,21 @@
     "question": "Сколько объектов в каждом статусе?",
     "http_status": 200,
     "success": true,
-    "answer": "В каждом статусе объектов распределены следующим образом:\n- Плохо: 2 объекта\n- Средне: 1 объект\n- Хорошо: 18 объектов",
+    "answer": "По данным PostgreSQL получено 5 записей:\n1. status: В графике; object_count: 1\n2. status: Нарушение сроков; object_count: 2\n3. status: Плохо; object_count: 2\n4. status: Средне; object_count: 1\n5. status: Хорошо; object_count: 15",
     "sql": "SELECT status, COUNT(*) AS object_count FROM public.construction_objects GROUP BY status LIMIT 101",
     "columns": [
       "status",
       "object_count"
     ],
     "rows": [
+      {
+        "status": "В графике",
+        "object_count": 1
+      },
+      {
+        "status": "Нарушение сроков",
+        "object_count": 2
+      },
       {
         "status": "Плохо",
         "object_count": 2
@@ -510,12 +518,12 @@
       },
       {
         "status": "Хорошо",
-        "object_count": 18
+        "object_count": 15
       }
     ],
-    "row_count": 3,
+    "row_count": 5,
     "truncated": false,
-    "duration_seconds": 8.66
+    "duration_seconds": 10.68
   },
   {
     "number": 15,
@@ -535,7 +543,7 @@
     ],
     "row_count": 1,
     "truncated": false,
-    "duration_seconds": 7.11
+    "duration_seconds": 6.57
   },
   {
     "number": 16,
@@ -543,7 +551,7 @@
     "question": "Покажи объекты образования в Екатеринбурге",
     "http_status": 200,
     "success": true,
-    "answer": "В Екатеринбурге найдены следующие объекты образования:\n\n1. ДОУ Камчатская\n2. Школа №1 Академический\n3. Школа №3 Солнечный\n4. Гимназия Арт-Этюд\n5. ДОУ Солнечный\n\nВсего показано 5 объектов из найденных.",
+    "answer": "По данным PostgreSQL получено 5 записей:\n1. object_name: Школа №\n1 Академический; municipality: Екатеринбург ГО; sector: Образование\n2. object_name: Школа № 3 Солнечный; municipality: Екатеринбург ГО; sector: Образование\n3. object_name: Гимназия Арт-Этюд; municipality: Екатеринбург ГО; sector: Образование\n4. object_name: ДОУ Камчатская; municipality: Екатеринбург ГО; sector: Образование\n5. object_name: ДОУ Солнечный; municipality: Екатеринбург ГО; sector: Образование",
     "sql": "SELECT object_name, municipality, sector FROM public.construction_objects WHERE municipality ILIKE '%Екатеринбург%' AND sector ILIKE '%образован%' LIMIT 101",
     "columns": [
       "object_name",
@@ -551,11 +559,6 @@
       "sector"
     ],
     "rows": [
-      {
-        "object_name": "ДОУ Камчатская",
-        "municipality": "Екатеринбург ГО",
-        "sector": "Образование"
-      },
       {
         "object_name": "Школа №\n1 Академический",
         "municipality": "Екатеринбург ГО",
@@ -572,6 +575,11 @@
         "sector": "Образование"
       },
       {
+        "object_name": "ДОУ Камчатская",
+        "municipality": "Екатеринбург ГО",
+        "sector": "Образование"
+      },
+      {
         "object_name": "ДОУ Солнечный",
         "municipality": "Екатеринбург ГО",
         "sector": "Образование"
@@ -579,7 +587,7 @@
     ],
     "row_count": 5,
     "truncated": false,
-    "duration_seconds": 18.22
+    "duration_seconds": 17.5
   },
   {
     "number": 17,
@@ -587,7 +595,7 @@
     "question": "Сколько объектов в каждом муниципалитете?",
     "http_status": 200,
     "success": true,
-    "answer": "В каждом муниципалитете количество объектов следующее:\n\n- Сысертский МО: 1 объект\n- Екатеринбург ГО: 5 объектов\n- Гаринский МО: 1 объект\n- Верхняя Пышма ГО: 5 объектов\n- Каменск-Уральский ГО: 1 объект\n- Первоуральск МО: 1 объект\n- Дегтярск МО: 1 объект\n- Горноуральский МО: 1 объект\n- Камышловский ГО: 1 объект\n- Сосьвинский МО: 2 объекта\n- Нижний Тагил МО: 2 объекта\n\nДанные не обрезаны, показаны все муниципалитеты с объектами.",
+    "answer": "По данным PostgreSQL получено 11 записей:\n1. municipality: Сысертский МО; object_count: 1\n2. municipality: Екатеринбург ГО; object_count: 5\n3. municipality: Гаринский МО; object_count: 1\n4. municipality: Верхняя Пышма ГО; object_count: 5\n5. municipality: Каменск-Уральский ГО; object_count: 1\n6. municipality: Первоуральск МО; object_count: 1\n7. municipality: Дегтярск МО; object_count: 1\n8. municipality: Горноуральский МО; object_count: 1\n9. municipality: Камышловский ГО; object_count: 1\n10. municipality: Сосьвинский МО; object_count: 2\n11. municipality: Нижний Тагил МО; object_count: 2",
     "sql": "SELECT municipality, COUNT(*) AS object_count FROM public.construction_objects GROUP BY municipality LIMIT 101",
     "columns": [
       "municipality",
@@ -641,7 +649,7 @@
     ],
     "row_count": 11,
     "truncated": false,
-    "duration_seconds": 28.28
+    "duration_seconds": 31.42
   },
   {
     "number": 18,
@@ -649,7 +657,7 @@
     "question": "Покажи 5 объектов с самым большим планом финансирования",
     "http_status": 200,
     "success": true,
-    "answer": "Вот 5 объектов с самым большим планом финансирования:\n\n1. Терапия В.Пышма (Верхняя Пышма ГО) - 5 216 000 000 руб.\n2. Уральский Трубник (Первоуральск МО) - 4 098 000 000 руб.\n3. Школа №1 Академический (Екатеринбург ГО) - 3 246 000 000 руб.\n4. Школа №3 Солнечный (Екатеринбург ГО) - 3 127 000 000 руб.\n5. Гимназия Арт-Этюд (Екатеринбург ГО) - 3 121 000 000 руб.",
+    "answer": "По данным PostgreSQL получено 5 записей:\n1. object_name: Терапия В.Пышма; municipality: Верхняя Пышма ГО; financing_plan: 5 216 000 000\n2. object_name: Уральский Трубник; municipality: Первоуральск МО; financing_plan: 4 098 000 000\n3. object_name: Школа №\n1 Академический; municipality: Екатеринбург ГО; financing_plan: 3 246 000 000\n4. object_name: Школа № 3 Солнечный; municipality: Екатеринбург ГО; financing_plan: 3 127 000 000\n5. object_name: Гимназия Арт-Этюд; municipality: Екатеринбург ГО; financing_plan: 3 121 000 000",
     "sql": "SELECT object_name, municipality, financing_plan FROM public.construction_objects WHERE NOT financing_plan IS NULL ORDER BY financing_plan DESC LIMIT 5",
     "columns": [
       "object_name",
@@ -685,7 +693,7 @@
     ],
     "row_count": 5,
     "truncated": false,
-    "duration_seconds": 31.82
+    "duration_seconds": 28.75
   },
   {
     "number": 19,
@@ -693,7 +701,7 @@
     "question": "Покажи 5 объектов с самой низкой технической готовностью",
     "http_status": 200,
     "success": true,
-    "answer": "5 объектов с самой низкой технической готовностью имеют процент готовности равный нулю:\n1. КДЦ Гари\n2. Школа Петрокаменское\n3. ФОК Дегтярск\n4. Велодорожка В. Пышма\n5. ДОУ Патруши (процент готовности: 3%)",
+    "answer": "По данным PostgreSQL получено 5 записей:\n1. object_name: КДЦ Гари; readiness_percent: 0\n2. object_name: Школа Петрокаменское; readiness_percent: 0\n3. object_name: ФОК Дегтярск; readiness_percent: 0\n4. object_name: Велодорожка В. Пышма; readiness_percent: 0\n5. object_name: ДОУ Патруши; readiness_percent: 3",
     "sql": "SELECT object_name, readiness_percent FROM public.construction_objects WHERE NOT readiness_percent IS NULL ORDER BY readiness_percent ASC LIMIT 5",
     "columns": [
       "object_name",
@@ -723,7 +731,7 @@
     ],
     "row_count": 5,
     "truncated": false,
-    "duration_seconds": 17.51
+    "duration_seconds": 14.63
   },
   {
     "number": 20,
@@ -731,7 +739,7 @@
     "question": "Покажи 3 объекта с наибольшей вместимостью",
     "http_status": 200,
     "success": true,
-    "answer": "Три объекта с наибольшей вместимостью:\n\n1. Школа № 22 В.Пышма, Верхняя Пышма ГО - вместимость 1225 мест.\n2. Школа № 1 Академический, Екатеринбург ГО - вместимость 1200 мест.\n3. Школа № 3 Солнечный, Екатеринбург ГО - вместимость 1200 мест.",
+    "answer": "По данным PostgreSQL получено 3 записей:\n1. object_name: Школа № 22 В.Пышма; municipality: Верхняя Пышма ГО; capacity_places: 1 225\n2. object_name: Школа №\n1 Академический; municipality: Екатеринбург ГО; capacity_places: 1 200\n3. object_name: Школа № 3 Солнечный; municipality: Екатеринбург ГО; capacity_places: 1 200",
     "sql": "SELECT object_name, municipality, capacity_places FROM public.construction_objects WHERE NOT capacity_places IS NULL ORDER BY capacity_places DESC LIMIT 3",
     "columns": [
       "object_name",
@@ -757,6 +765,6 @@
     ],
     "row_count": 3,
     "truncated": false,
-    "duration_seconds": 20.96
+    "duration_seconds": 16.99
   }
 ]

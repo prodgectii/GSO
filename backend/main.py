@@ -278,6 +278,61 @@ async def send_model_request(
         ) from exc
 
 
+COLUMN_LABELS = {
+    "object_name": "Объект",
+    "municipality": "Муниципалитет",
+    "sector": "Сектор",
+    "customer": "Заказчик",
+    "contractor": "Подрядчик",
+    "status": "Статус объекта",
+    "start_date": "Дата начала работ",
+    "contract_end_date": "Дата окончания контракта",
+    "forecast_end_date": "Плановая дата завершения",
+    "actual_end_date": "Фактическая дата завершения",
+    "readiness_percent": "Готовность, %",
+    "financing_plan": "План финансирования, руб.",
+    "financing_fact": "Фактическое финансирование, руб.",
+    "total_cost": "Общая стоимость объекта, руб.",
+    "capacity_places": "Вместимость, мест",
+    "delay_reason": "Причина задержки",
+    "report_date": "Дата отчёта",
+    "source_code": "Код источника",
+    "district": "Район",
+    "investment_type": "Тип инвестиций",
+    "capacity_description": "Описание вместимости",
+    "program_name": "Программа",
+    "national_project": "Национальный проект",
+    "financing_unit": "Единица измерения финансирования",
+    "financing_status": "Статус финансирования",
+    "financing_deviation_percent": "Отклонение финансирования, %",
+    "deadline_status": "Статус сроков",
+    "deadline_deviation_days": "Отклонение сроков, дней",
+    "milestones_good": "Этапы без замечаний",
+    "milestones_risk": "Этапы с риском",
+    "milestones_bad": "Этапы с нарушениями",
+    "milestones_early": "Этапы, выполненные досрочно",
+    "milestones_status": "Статус выполнения этапов",
+    "action_plan": "План действий",
+    "latitude": "Широта",
+    "longitude": "Долгота",
+    "source_sheet": "Источник данных",
+}
+
+
+def records_word(count: int) -> str:
+    """Return the correct Russian form of the word 'запись'."""
+    last_two = count % 100
+    last_digit = count % 10
+
+    if 11 <= last_two <= 14:
+        return "записей"
+    if last_digit == 1:
+        return "запись"
+    if last_digit in (2, 3, 4):
+        return "записи"
+    return "записей"
+
+
 async def generate_answer(
     question: str,
     sql: str,
@@ -298,7 +353,18 @@ async def generate_answer(
                 "Не пересчитывай суммы и количества самостоятельно. "
                 "Все числовые значения копируй точно из результатов SQL. "
                 "Не округляй, не сокращай и не изменяй денежные суммы. "
-                "Денежные суммы указаны в рублях. "
+                "Денежные суммы financing_plan и financing_fact "
+                "являются показателями финансирования, а не общей "
+                "стоимости объекта. total_cost — отдельное поле общей "
+                "стоимости объекта. "
+                "Все денежные суммы указаны в рублях. "
+                "Используй названия полей точно по смыслу: "
+                "financing_plan — план финансирования; "
+                "financing_fact — фактическое финансирование; "
+                "total_cost — общая стоимость объекта; "
+                "milestones_status — статус выполнения этапов. "
+                "Не называй financing_plan и financing_fact стоимостью. "
+                "Не придумывай расшифровку статусов и процентов. "
                 "Если строк нет, сообщи, что данные не найдены. "
                 "Если результат содержит агрегаты, объясни их значение. "
                 "Если truncated=true, обязательно сообщи, "
@@ -375,7 +441,7 @@ async def generate_answer(
             # This prevents the language model from omitting rows.
             if len(rows) > 1:
                 lines = [
-                    f"По данным PostgreSQL получено {len(rows)} записей:"
+                    f"По данным PostgreSQL получено {len(rows)} {records_word(len(rows))}:"
                 ]
 
                 for index, row in enumerate(rows, start=1):
@@ -390,7 +456,7 @@ async def generate_answer(
                             formatted_value = format_number(value)
 
                         values.append(
-                            f"{column}: {formatted_value}"
+                            f"{COLUMN_LABELS.get(column, column)}: {formatted_value}"
                         )
 
                     lines.append(
