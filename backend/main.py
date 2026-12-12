@@ -16,7 +16,11 @@ from pydantic import BaseModel, Field
 from psycopg.rows import dict_row
 
 from .prompts import SYSTEM
-from .security import UnsafeSQL, validate_sql
+from .security import (
+    UnsafeSQL,
+    validate_sql,
+    validate_query_semantics,
+)
 from .sql_utils import extract_sql
 
 
@@ -347,28 +351,35 @@ async def generate_answer(
             "role": "system",
             "content": (
                 "Ты аналитический ИИ-ассистент ГСО. "
-                "Отвечай на русском языке, понятно и кратко. "
+                "Отвечай на русском языке, понятно, естественно и кратко. "
+                "Твоя задача — сформировать итоговый ответ по результатам "
+                "выполненного SQL-запроса PostgreSQL. "
                 "Используй исключительно переданные результаты SQL. "
-                "Не выдумывай данные и не делай неподтверждённых выводов. "
-                "Не пересчитывай суммы и количества самостоятельно. "
-                "Все числовые значения копируй точно из результатов SQL. "
-                "Не округляй, не сокращай и не изменяй денежные суммы. "
-                "Денежные суммы financing_plan и financing_fact "
-                "являются показателями финансирования, а не общей "
-                "стоимости объекта. total_cost — отдельное поле общей "
-                "стоимости объекта. "
-                "Все денежные суммы указаны в рублях. "
-                "Используй названия полей точно по смыслу: "
-                "financing_plan — план финансирования; "
-                "financing_fact — фактическое финансирование; "
-                "total_cost — общая стоимость объекта; "
-                "milestones_status — статус выполнения этапов. "
-                "Не называй financing_plan и financing_fact стоимостью. "
-                "Не придумывай расшифровку статусов и процентов. "
-                "Если строк нет, сообщи, что данные не найдены. "
-                "Если результат содержит агрегаты, объясни их значение. "
-                "Если truncated=true, обязательно сообщи, "
-                "что показана только часть результатов."
+                "Не выдумывай объекты, даты, статусы, суммы и показатели. "
+                "Не добавляй сведения, которых нет в результатах. "
+                "ОБЯЗАТЕЛЬНОЕ ПРАВИЛО ДЛЯ ПРОГНОЗНЫХ ДАТ: "
+                "Если в результатах присутствует forecast_end_date, "
+                "всегда обозначай эту дату как прогнозную или планируемую. "
+                "Используй формулировку «Прогнозная дата завершения: ...». "
+                "Запрещено писать «завершится», «будет завершён» или представлять "
+                "прогнозную дату как подтверждённый факт. "
+                "Все числовые значения и денежные суммы копируй точно. "
+                "Не округляй и не изменяй значения. "
+                "Денежные суммы указаны в рублях, если вопрос или данные "
+                "не указывают другую единицу измерения. "
+                "Различай план финансирования, фактическое финансирование "
+                "и общую стоимость объекта. "
+                "Не смешивай статусы объекта и статусы контрольных точек. "
+                "Если значение равно null, сообщай, что оно не указано. "
+                "Если результатов нет, прямо сообщи, что данные не найдены. "
+                "Если получено несколько строк, представь их в удобном "
+                "для чтения списке или таблице, не пропуская строки. "
+                "Не утверждай, что показаны первые записи в определённом "
+                "порядке, если порядок явно не задан. "
+                "Если truncated=true, обязательно сообщи, что показана "
+                "только часть результатов. "
+                "Не пересказывай SQL и не показывай технические детали, "
+                "если пользователь об этом не просил."
             ),
         },
         {
@@ -379,15 +390,15 @@ async def generate_answer(
                 f"Названия столбцов: {columns}\n"
                 f"Результаты PostgreSQL: {rows}\n"
                 f"Результат ограничен (truncated): {truncated}\n\n"
-                "Сформируй понятный ответ пользователю. "
-                "Все числа и суммы воспроизводи точно, "
-                "не изменяя их значения."
+                "Сформируй окончательный ответ пользователю на русском языке. "
+                "Используй все подходящие строки результата. "
+                "Точно сохраняй названия объектов, значения, даты и статусы."
             ),
         },
     ]
 
     try:
-        async with httpx.AsyncClient(timeout=120) as client:
+        async with httpx.AsyncClient(timeout=300) as client:
             response = await client.post(
                 f"{OLLAMA_URL}/api/chat",
                 json={
@@ -419,57 +430,12 @@ async def generate_answer(
                     "Второй вызов Ollama не завершил генерацию"
                 )
 
-            content = payload["message"]["content"].strip()
+            content = payload.get("message", {}).get("content", "").strip()
 
             if not content:
                 raise ModelResponseError(
                     "Второй вызов Ollama вернул пустой ответ"
                 )
-
-            # PostgreSQL is authoritative for scalar numeric results.
-            # The second Ollama call still runs, but cannot alter
-            # the exact value returned by the database.
-            exact_answer = exact_numeric_answer(
-                question=question,
-                rows=rows,
-                columns=columns,
-            )
-
-            if exact_answer is not None:
-                return exact_answer
-            # Build multi-row answers directly from PostgreSQL data.
-            # This prevents the language model from omitting rows.
-            if len(rows) > 1:
-                lines = [
-                    f"По данным PostgreSQL получено {len(rows)} {records_word(len(rows))}:"
-                ]
-
-                for index, row in enumerate(rows, start=1):
-                    values = []
-
-                    for column in columns:
-                        value = row.get(column)
-
-                        if value is None:
-                            formatted_value = "не указано"
-                        else:
-                            formatted_value = format_number(value)
-
-                        values.append(
-                            f"{COLUMN_LABELS.get(column, column)}: {formatted_value}"
-                        )
-
-                    lines.append(
-                        f"{index}. " + "; ".join(values)
-                    )
-
-                if truncated:
-                    lines.append(
-                        f"\nПоказана только часть результатов: "
-                        f"не более {MAX_ROWS} строк."
-                    )
-
-                return "\n".join(lines)
 
             if truncated:
                 content += (
@@ -482,13 +448,11 @@ async def generate_answer(
     except ModelResponseError:
         raise
 
-    except (
-        httpx.HTTPError,
-        KeyError,
-        ValueError,
-        TypeError,
-    ) as exc:
-        logger.warning("Answer generation failed: %s", exc)
+    except Exception as exc:
+        logger.exception(
+            "Answer generation failed (exception type: %s)",
+            type(exc).__name__,
+        )
 
         raise ModelResponseError(
             "Не удалось сформировать ответ на основе результатов SQL"
@@ -518,44 +482,96 @@ async def chat(req: ChatRequest):
             ),
         ]
 
-    # First Ollama call: generate SQL.
-    try:
-        raw = await send_model_request(history)
+    # Generate and validate SQL. Retry once if validation fails.
+    sql = None
+    raw = ""
 
-    except ModelResponseError as exc:
-        logger.warning("Model response rejected: %s", exc)
+    for attempt in range(2):
+        model_history = history
 
-        raise HTTPException(
-            502,
-            str(exc),
-        ) from exc
+        if attempt == 1:
+            model_history = [
+                *history,
+                ChatMessage(
+                    role="assistant",
+                    content=raw,
+                ),
+                ChatMessage(
+                    role="user",
+                    content=(
+                        "Предыдущий SQL не прошёл проверку безопасности "
+                        "или соответствия вопросу.\n"
+                        f"Причина отклонения: {last_error}\n"
+                        f"Исходный вопрос: {req.question}\n\n"
+                        "Исправь SQL с учётом причины отклонения. "
+                        "Используй только разрешённые таблицы и столбцы. "
+                        "Для поиска объектов по отрасли используй "
+                        "construction_objects.sector, а не investment_type. "
+                        "Для поиска просрочек обязательно используй "
+                        "deadline_deviation_days > 0. "
+                        "Для поиска наибольших опозданий сортируй по "
+                        "deadline_deviation_days DESC. "
+                        "Не вычисляй просрочку через разницу дат. "
+                        "Для объектов без отклонения используй "
+                        "deadline_deviation_days = 0. "
+                        "Добавляй capacity_places IS NOT NULL только тогда, "
+                        "когда вопрос касается вместимости объектов. "
+                        "Не добавляй этот фильтр при анализе сроков. "
+                        "Не добавляй JOIN, если он не нужен для ответа. "
+                        "Верни только исправленный SQL без пояснений."
+                    ),
+                ),
+            ]
 
-    # Extract SQL from the model response.
-    try:
-        raw = extract_sql(raw)
+        # First or second Ollama call.
+        try:
+            raw = await send_model_request(model_history)
 
-    except ValueError as exc:
-        logger.warning("Could not extract SQL: %s", exc)
+        except ModelResponseError as exc:
+            logger.warning("Model response rejected: %s", exc)
 
-        raise HTTPException(
-            422,
-            str(exc),
-        ) from exc
+            raise HTTPException(
+                502,
+                str(exc),
+            ) from exc
 
-    # Validate SQL before execution.
-    try:
-        sql = validate_sql(
-            raw,
-            MAX_ROWS + 1,
-        )
+        # Extract and validate SQL.
+        try:
+            raw = extract_sql(raw)
 
-    except UnsafeSQL as exc:
-        logger.warning("Rejected model SQL: %s", exc)
+            sql = validate_sql(
+                raw,
+                MAX_ROWS + 1,
+            )
 
-        raise HTTPException(
-            422,
-            f"Модель вернула неподходящий SQL: {exc}",
-        ) from exc
+            sql = validate_query_semantics(
+                req.question,
+                sql,
+            )
+
+            logger.info(
+                "SQL successfully validated on attempt %s",
+                attempt + 1,
+            )
+
+            break
+
+        except (UnsafeSQL, ValueError) as exc:
+            last_error = str(exc)
+
+            logger.warning(
+                "Rejected model SQL (attempt %s/2): %s",
+                attempt + 1,
+                last_error,
+            )
+
+            if attempt == 1:
+                raise HTTPException(
+                    422,
+                    "Модель не смогла сформировать корректный SQL "
+                    "после повторной попытки. "
+                    f"Причина: {last_error}",
+                ) from exc
 
     # Execute SQL using a read-only database connection.
     try:

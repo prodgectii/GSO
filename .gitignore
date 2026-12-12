@@ -14,3 +14,13 @@ __pycache__/
 
 # Local development
 .DS_Store
+
+# Backup files
+*.backup
+*.backup_*
+*.bak
+*.before_*
+
+# Local logs
+logs/
+*_backup.*
