@@ -8,6 +8,8 @@ from pathlib import Path
 from decimal import Decimal
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
+import time
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 import certifi
@@ -67,11 +69,41 @@ def download_json(filename):
         headers={"User-Agent": "GSO-Analytics-Sync/1.0"}
     )
 
-    with urlopen(request, context=context, timeout=30) as response:
-        return json.loads(response.read().decode("utf-8")), {
-            "etag": response.headers.get("ETag"),
-            "last_modified": response.headers.get("Last-Modified"),
-        }
+    retryable_http_codes = {500, 502, 503, 504}
+
+    for attempt in range(1, 4):
+        try:
+            with urlopen(request, context=context, timeout=30) as response:
+                raw_data = response.read()
+                headers = {
+                    "etag": response.headers.get("ETag"),
+                    "last_modified": response.headers.get("Last-Modified"),
+                }
+            break
+
+        except HTTPError as error:
+            if error.code not in retryable_http_codes or attempt == 3:
+                raise
+
+            print(
+                f"Временная HTTP-ошибка {error.code} при загрузке "
+                f"{filename}. Повторная попытка {attempt + 1}/3.",
+                file=sys.stderr,
+            )
+
+        except (URLError, TimeoutError, ConnectionError) as error:
+            if attempt == 3:
+                raise
+
+            print(
+                f"Сетевая ошибка при загрузке {filename}: {error}. "
+                f"Повторная попытка {attempt + 1}/3.",
+                file=sys.stderr,
+            )
+
+        time.sleep(2 ** attempt)
+
+    return json.loads(raw_data.decode("utf-8")), headers
 
 
 def number(value, field):
